@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, tinyint } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -25,4 +25,56 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+/**
+ * MCP Server configuration table.
+ * Stores information about configured MCP servers.
+ */
+export const mcpServers = mysqlTable("mcp_servers", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  name: varchar("name", { length: 255 }).notNull(),
+  type: varchar("type", { length: 100 }).notNull(), // e.g., 'hugging-face', 'vercel', 'custom'
+  baseUrl: varchar("baseUrl", { length: 2048 }).notNull(),
+  description: text("description"),
+  isActive: int("isActive").default(1).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type MCPServer = typeof mcpServers.$inferSelect;
+export type InsertMCPServer = typeof mcpServers.$inferInsert;
+
+/**
+ * API Key storage table.
+ * Stores encrypted API keys for MCP servers.
+ */
+export const apiKeys = mysqlTable("api_keys", {
+  id: int("id").autoincrement().primaryKey(),
+  mcpServerId: int("mcpServerId").notNull().references(() => mcpServers.id, { onDelete: "cascade" }),
+  keyName: varchar("keyName", { length: 255 }).notNull(),
+  encryptedValue: text("encryptedValue").notNull(), // Encrypted API key
+  keyType: varchar("keyType", { length: 100 }).notNull(), // e.g., 'bearer', 'api_key', 'oauth'
+  isActive: int("isActive").default(1).notNull(),
+  lastUsedAt: timestamp("lastUsedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type APIKey = typeof apiKeys.$inferSelect;
+export type InsertAPIKey = typeof apiKeys.$inferInsert;
+
+/**
+ * Server configuration table.
+ * Stores additional configuration parameters as JSON.
+ */
+export const serverConfigs = mysqlTable("server_configs", {
+  id: int("id").autoincrement().primaryKey(),
+  mcpServerId: int("mcpServerId").notNull().references(() => mcpServers.id, { onDelete: "cascade" }),
+  configKey: varchar("configKey", { length: 255 }).notNull(),
+  configValue: text("configValue").notNull(), // JSON string
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type ServerConfig = typeof serverConfigs.$inferSelect;
+export type InsertServerConfig = typeof serverConfigs.$inferInsert;

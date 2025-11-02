@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, mcpServers, apiKeys, serverConfigs, InsertMCPServer, InsertAPIKey, InsertServerConfig } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +89,98 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// MCP Server queries
+export async function createMCPServer(data: InsertMCPServer) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(mcpServers).values(data);
+  return { insertId: (result as any).insertId || 0 };
+}
+
+export async function getMCPServersByUserId(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  return db.select().from(mcpServers).where(eq(mcpServers.userId, userId));
+}
+
+export async function getMCPServerById(id: number, userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db
+    .select()
+    .from(mcpServers)
+    .where(and(eq(mcpServers.id, id), eq(mcpServers.userId, userId)))
+    .limit(1);
+  
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function updateMCPServer(id: number, userId: number, data: Partial<InsertMCPServer>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db
+    .update(mcpServers)
+    .set({ ...data, updatedAt: new Date() })
+    .where(and(eq(mcpServers.id, id), eq(mcpServers.userId, userId)));
+}
+
+export async function deleteMCPServer(id: number, userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db
+    .delete(mcpServers)
+    .where(and(eq(mcpServers.id, id), eq(mcpServers.userId, userId)));
+}
+
+// API Key queries
+export async function createAPIKey(data: InsertAPIKey) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(apiKeys).values(data);
+  return { insertId: (result as any).insertId || 0 };
+}
+
+export async function getAPIKeysByServerId(mcpServerId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  return db.select().from(apiKeys).where(eq(apiKeys.mcpServerId, mcpServerId));
+}
+
+export async function deleteAPIKey(id: number, mcpServerId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db
+    .delete(apiKeys)
+    .where(and(eq(apiKeys.id, id), eq(apiKeys.mcpServerId, mcpServerId)));
+}
+
+// Server Config queries
+export async function createServerConfig(data: InsertServerConfig) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(serverConfigs).values(data);
+  return { insertId: (result as any).insertId || 0 };
+}
+
+export async function getServerConfigsByServerId(mcpServerId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  return db.select().from(serverConfigs).where(eq(serverConfigs.mcpServerId, mcpServerId));
+}
+
+export async function deleteServerConfig(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.delete(serverConfigs).where(eq(serverConfigs.id, id));
+}
