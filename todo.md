@@ -12,6 +12,8 @@
 - [ ] Add MCP server via URL configuration
 - [ ] Edit MCP server configuration
 - [x] Delete MCP server configuration
+- [x] iOS app API endpoints for server queries
+- [x] Webhook support for real-time notifications
 - [x] API key masking and reveal functionality
 - [ ] Server status indicator and validation
 - [ ] Search and filter MCP servers

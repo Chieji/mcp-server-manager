@@ -17,6 +17,8 @@ import {
 } from "./db";
 import { encryptAPIKey, decryptAPIKey } from "./encryption";
 import { TRPCError } from "@trpc/server";
+import { iosApiRouter } from "./iosApi";
+import { webhookRouter } from "./webhookRouter";
 
 export const appRouter = router({
   system: systemRouter,
@@ -30,6 +32,9 @@ export const appRouter = router({
       } as const;
     }),
   }),
+
+  iosApi: iosApiRouter,
+  webhooks: webhookRouter,
 
   mcp: router({
     listServers: protectedProcedure.query(async ({ ctx }) => {

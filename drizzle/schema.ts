@@ -78,3 +78,20 @@ export const serverConfigs = mysqlTable("server_configs", {
 
 export type ServerConfig = typeof serverConfigs.$inferSelect;
 export type InsertServerConfig = typeof serverConfigs.$inferInsert;
+
+/**
+ * Webhook subscriptions table.
+ * Stores webhook URLs for real-time event notifications.
+ */
+export const webhookSubscriptions = mysqlTable("webhook_subscriptions", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  webhookUrl: varchar("webhookUrl", { length: 500 }).notNull(),
+  events: text("events").notNull(), // JSON array of subscribed events
+  isActive: int("isActive").default(1).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type WebhookSubscription = typeof webhookSubscriptions.$inferSelect;
+export type InsertWebhookSubscription = typeof webhookSubscriptions.$inferInsert;

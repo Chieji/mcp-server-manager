@@ -15,6 +15,13 @@
       "when": 1762116913276,
       "tag": "0001_red_grim_reaper",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1762134964612,
+      "tag": "0002_nifty_cobalt_man",
+      "breakpoints": true
     }
   ]
 }
